@@ -132,11 +132,18 @@ int main() {
 
 <section id="set" class="hide">
 <div class="box"><h2>НАСТРОЙКИ ИИ</h2>
-<label>API-ключ (одна строка)</label>
-<input id="key" type="password" placeholder="вставь ключ: Gemini, Anthropic, OpenRouter, Groq или OpenAI" autocomplete="off">
-<p class="hint" id="kdet"></p>
-<p class="hint">Провайдер определяется по началу ключа. Ключ хранится только в твоём браузере. Со своим ключом страница работает, когда открыта как обычный файл на компьютере: внутри claude.ai внешние серверы закрыты.</p>
-<button id="sv">Сохранить</button> <span id="svs" class="hint"></span></div>
+<p><b>Шаг 1.</b> Выбери, где взять ключ:</p>
+<select id="prov"><option value="gemini">Google Gemini (рекомендую, бесплатно)</option><option value="openrouter">OpenRouter (есть бесплатные модели)</option><option value="anthropic">Anthropic (платно)</option><option value="groq">Groq</option><option value="openai">OpenAI (платно)</option><option value="custom">Другой (OpenAI-совместимый)</option></select>
+<p><b>Шаг 2.</b> <a id="klink" href="#" target="_blank" rel="noopener" style="color:var(--hi)">Открыть страницу, где берут ключ ↗</a><br><span id="khint" class="hint"></span></p>
+<p><b>Шаг 3.</b> Вставь ключ сюда:</p>
+<input id="key" type="password" placeholder="ключ" autocomplete="off">
+<button type="button" id="kpaste">Вставить из буфера</button>
+<p><b>Шаг 4.</b> Нажми кнопку ниже. Сайт сам проверит, работает ли ключ.</p>
+<details><summary>Дополнительно (адрес и модель, обычно трогать не нужно)</summary>
+<label>Адрес API</label><input id="url" placeholder="https://...">
+<label>Модель</label><input id="model" placeholder="название модели"></details>
+<p class="hint">Ключ хранится только в твоём браузере.</p>
+<button id="sv">Сохранить и проверить</button> <div id="svs" class="hint" style="margin-top:8px"></div></div>
 <div class="box"><h2>ОФОРМЛЕНИЕ</h2>
 <label>Цветовая схема</label>
 <select id="thn"><option value="red">Чёрно-красная</option><option value="green">Матрица (зелёная)</option><option value="amber">Янтарный терминал</option><option value="blue">Синий неон</option><option value="violet">Фиолетовая</option></select>
@@ -167,7 +174,7 @@ int main() {
 <section id="help" class="hide">
 <div class="box"><h2>ИНСТРУКЦИЯ</h2>
 <details open><summary>1. Быстрый старт</summary>
-<ol><li>Открой «Настройки» и вставь API-ключ одной строкой (где его взять, см. пункт 7).</li><li>Во вкладке «Решатель» вставь условие задачи и нажми «Решить задачу».</li><li>Получишь готовый код на C++ с подсветкой и краткое объяснение на русском.</li><li>Кнопка «Скопировать код» копирует решение, «В компилятор» отправляет его на запуск.</li></ol></details>
+<ol><li>Открой «Настройки», выбери провайдера и вставь API-ключ (где его взять, см. пункт 7).</li><li>Во вкладке «Решатель» вставь условие задачи и нажми «Решить задачу».</li><li>Получишь готовый код на C++ с подсветкой и краткое объяснение на русском.</li><li>Кнопка «Скопировать код» копирует решение, «В компилятор» отправляет его на запуск.</li></ol></details>
 <details><summary>2. Решатель</summary>
 <p>Чем подробнее условие (формат входа и выхода, ограничения, примеры), тем точнее решение. Если ИИ не понял условие, он ответит «Условие задачи не известно». Тогда дополни текст и попробуй ещё раз.</p></details>
 <details><summary>3. История</summary>
@@ -181,7 +188,7 @@ int main() {
 <p>В «Настройках» можно менять цветовую схему, свой цвет акцента, фон, шрифт и его размер, ширину страницы, рамки, название сайта и бегущую строку. Также можно отключить анимацию, свечение, полосы монитора, череп и цветную подсветку кода. «Сбросить оформление» возвращает всё как было.</p></details>
 <details><summary>7. API-ключ</summary>
 <ul><li>Google Gemini: aistudio.google.com/apikey, ключ начинается с AIza.</li><li>OpenRouter (есть бесплатные модели): openrouter.ai/settings/keys, ключ начинается с sk-or-.</li><li>Anthropic: console.anthropic.com, ключ начинается с sk-ant-.</li><li>Groq и OpenAI тоже подходят.</li></ul>
-<p>Провайдер определяется по началу ключа. Ключ хранится только в твоём браузере.</p></details>
+<p>Выбери провайдера в «Настройках»: адрес и модель подставятся сами. Ключ хранится только в твоём браузере.</p></details>
 <details><summary>8. Если что-то не работает</summary>
 <ul><li>Ошибка сети или «нужен ключ»: проверь, что страница открыта как обычный файл на компьютере. Внутри claude.ai обращения к внешним серверам закрыты.</li><li>Ошибка 429: превышен лимит бесплатного тарифа, подожди или смени модель.</li><li>Ошибка 401: ключ неверный или отозван.</li></ul></details>
 </div></section>
@@ -205,10 +212,28 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 let cfg=LS.get("cfg",{key:""});cfg.key=(cfg.key||"").replace(/^\s*Bearer\s+/i,"").replace(/["'\s]/g,"");
 const PROV=[["sk-ant-","anthropic","Anthropic","claude-sonnet-4-6",""],["AQ.","openai","Google Gemini","gemini-3.8-flash","https://generativelanguage.googleapis.com/v1beta/openai"],["AIza","openai","Google Gemini","gemini-3.8-flash","https://generativelanguage.googleapis.com/v1beta/openai"],["sk-or-","openai","OpenRouter","openrouter/free","https://openrouter.ai/api/v1"],["gsk_","openai","Groq","llama-3.3-70b-versatile","https://api.groq.com/openai/v1"],["sk-","openai","OpenAI","gpt-4o-mini","https://api.openai.com/v1"]];
 const norm=k=>(k||"").replace(/^\s*Bearer\s+/i,"").replace(/["'\s]/g,"");
-function detect(k){k=norm(k);const p=PROV.find(x=>k.startsWith(x[0]));return p?{mode:p[1],name:p[2],model:p[3],url:p[4]}:null}
-function showDet(){const k=$("#key").value.trim(),p=detect(k);$("#kdet").textContent=!k?"Ключа нет: решатель, проверка и тесты не заработают.":p?"Определён провайдер: "+p.name+" ✓":"Провайдер не распознан, проверь ключ."}
-$("#key").value=cfg.key||"";$("#key").oninput=showDet;showDet();
-$("#sv").onclick=()=>{cfg={key:norm($("#key").value)};LS.set("cfg",cfg);showDet();$("#svs").textContent="сохранено ✓"};
+const PRESET={gemini:["https://generativelanguage.googleapis.com/v1beta/openai","gemini-3.8-flash"],openrouter:["https://openrouter.ai/api/v1","openrouter/free"],anthropic:["","claude-sonnet-4-6"],groq:["https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],openai:["https://api.openai.com/v1","gpt-4o-mini"],custom:["",""]};
+const PN={gemini:"Google Gemini",openrouter:"OpenRouter",anthropic:"Anthropic",groq:"Groq",openai:"OpenAI",custom:"Другой"};
+function detect(k){if(!norm(k))return null;const pr=PRESET[cfg.prov]||PRESET.custom;return{mode:cfg.prov==="anthropic"?"anthropic":"openai",name:PN[cfg.prov]||"API",model:cfg.model||pr[1],url:cfg.url||pr[0]}}
+function showDet(){const k=$("#key").value.trim(),p=detect(k);$("#svs").textContent=!k?"Ключа нет: решатель, проверка и тесты не заработают.":p?"Определён провайдер: "+p.name+" ✓":"Провайдер не распознан, проверь ключ."}
+$("#prov").value=cfg.prov||"gemini";
+function fillPreset(){const p=PRESET[$("#prov").value]||PRESET.custom;$("#url").value=p[0];$("#model").value=p[1]}
+$("#key").value=cfg.key||"";
+{const p=PRESET[$("#prov").value]||PRESET.custom;$("#url").value=cfg.url||p[0];$("#model").value=cfg.model||p[1]}
+$("#prov").onchange=()=>{fillPreset();showDet()};
+$("#key").oninput=showDet;showDet();
+const KL={gemini:["https://aistudio.google.com/apikey","Нажми «Create API key» и скопируй ключ. Карта не нужна."],openrouter:["https://openrouter.ai/settings/keys","Нажми «Create Key», дай любое имя и скопируй ключ. Есть бесплатные модели."],anthropic:["https://console.anthropic.com/settings/keys","Нажми «Create Key» и скопируй ключ. Сервис платный."],groq:["https://console.groq.com/keys","Нажми «Create API Key» и скопируй ключ."],openai:["https://platform.openai.com/api-keys","Нажми «Create new secret key» и скопируй ключ. Сервис платный."],custom:["","Ключ и адрес бери в документации своего сервиса."]};
+function upLink(){const k=KL[$("#prov").value]||KL.custom,a=$("#klink");a.href=k[0]||"#";a.style.display=k[0]?"inline":"none";$("#khint").textContent=k[1]}
+$("#prov").addEventListener("change",upLink);upLink();
+$("#kpaste").onclick=async()=>{try{$("#key").value=norm(await navigator.clipboard.readText());showDet()}catch(e){$("#key").focus();alert("Браузер не дал прочитать буфер. Нажми в поле ключа и вставь через Ctrl+V.")}};
+$("#sv").onclick=async()=>{cfg={prov:$("#prov").value,key:norm($("#key").value),url:$("#url").value.trim().replace(/\/$/,""),model:$("#model").value.trim()};LS.set("cfg",cfg);
+  const s=$("#svs");
+  if(!cfg.key){s.className="err";s.textContent="Сначала вставь ключ в поле выше.";return}
+  s.className="hint";s.textContent="Проверяю ключ…";$("#sv").disabled=true;
+  try{await ask("Ответь одним словом: ок");s.className="ok";s.textContent="✓ Ключ работает! Можно решать задачи."}
+  catch(e){s.className="err";s.textContent=(e instanceof TypeError?"Не удалось связаться с сервером (VPN, блокировщик рекламы или регион). ":"Сервер ответил ошибкой: ")+(e.message||String(e))}
+  $("#sv").disabled=false;
+};
 
 // ---- запрос к ИИ
 async function ask(prompt){
@@ -225,7 +250,7 @@ async function ask(prompt){
     const d=await r.json();if(!r.ok)throw new Error(d.error?.message||"Ошибка API");
     return d.choices[0].message.content;
   }
-  throw new Error("Нужен API-ключ. Открой вкладку «Настройки» и вставь ключ одной строкой (см. «Инструкция»).");
+  throw new Error("Нужен API-ключ. Открой вкладку «Настройки» и вставь ключ (см. «Инструкция»).");
 }
 const tag=(s,t)=>{const m=s.match(new RegExp("<"+t+">([\\s\\S]*?)</"+t+">"));return m?m[1].trim():""};
 const stripFence=c=>c.replace(/^```[a-z+]*\n?/i,"").replace(/```\s*$/,"").trim();
@@ -293,7 +318,7 @@ $("#go").onclick=async()=>{
   try{
     const res=await solve(t);renderSolution($("#out"),res);
     if(res.code){const h=LS.get("hist",[]);h.unshift({t,code:res.code,expl:res.expl,d:new Date().toLocaleString("ru-RU")});LS.set("hist",h.slice(0,50))}
-  }catch(e){$("#out").classList.remove("hide");$("#out").innerHTML='<h2>ОШИБКА</h2><p class="err"></p>';$("#out").querySelector(".err").textContent=e.message||String(e)}
+  }catch(e){$("#out").classList.remove("hide");$("#out").innerHTML='<h2>ОШИБКА</h2><p class="err"></p>';$("#out").querySelector(".err").textContent=(e instanceof TypeError?"Запрос не дошёл до сервера ИИ ("+(detect(cfg.key)||{name:"?"}).name+"). Возможные причины: VPN или прокси, блокировщик рекламы, защита от отслеживания, регион не поддерживается. Подробности в консоли (F12). ":"")+(e.message||String(e))}
   $("#go").disabled=false;$("#st").textContent="";
 };
 
